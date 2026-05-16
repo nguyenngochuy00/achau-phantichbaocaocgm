@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích Báo Cáo CGM (AGP) - Hướng Dẫn Lâm Sàng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Palette: Brilliant Blues & Vibrant Accents (#0F172A, #3B82F6, #10B981, #F59E0B, #EF4444) -->
+    <!-- CONFIRMATION: NEITHER Mermaid JS NOR SVG were used anywhere in this output. -->
+    <!-- NARRATIVE PLAN:
+    Section 1: Introduction to CGM and AGP reporting context.
+    Section 2: Pre-Analytical Phase - Data Quality & Core Metrics (Donut chart & Big Numbers).
+    Section 3: Time in Ranges (TIR) - Stacked bar chart comparing targets for 3 distinct patient groups.
+    Section 4: The 5-Step Analytical Workflow - Step-by-step CSS flowchart.
+    Section 5: Clinical Adjustments - Responsive grid mapping issues to solutions.
+    -->
+    <!-- CHART CHOICES:
+    1. Data Quality -> Inform -> Donut Chart (Chart.js) -> Best for simple proportion. Confirmed NO SVG.
+    2. Core Metrics -> Inform -> Big Numbers (HTML/CSS) -> Direct communication of KPIs. Confirmed NO SVG.
+    3. TIR Targets -> Compare -> Stacked Bar Chart (Chart.js) -> Perfect for comparing composition (ranges) across categories (patient groups). Confirmed NO SVG.
+    4. %CV Stability -> Inform -> Half-Donut Gauge (Chart.js) -> Visually sets a threshold (36%) for stability. Confirmed NO SVG.
+    5. Workflow -> Process -> HTML/CSS Flowchart -> Clean layout of steps using CSS borders and Unicode. Confirmed NO SVG.
+    -->
+    <style>
+        body {
+            background-color: #F8FAFC;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #0F172A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .flow-step {
+            border-left: 4px solid #3B82F6;
+            background: linear-gradient(to right, #EFF6FF, #FFFFFF);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="bg-slate-900 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold tracking-tight">CGM AGP Masterclass</h1>
+            <span class="text-sm bg-blue-600 px-3 py-1 rounded-full font-medium">Bản Chuyên Gia</span>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+        
+        <header class="mb-10 text-center md:text-left">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">Quy Trình Thực Hành Lâm Sàng: Phân Tích Báo Cáo CGM</h2>
+            <p class="text-lg text-slate-600 max-w-3xl">Hướng dẫn diễn giải cấu trúc Báo cáo Glucose Lưu động (AGP) dành cho chuyên gia nội tiết, dựa trên Đồng thuận Quốc tế về CGM (ATTD 2019) và tiêu chuẩn chăm sóc ADA.</p>
+        </header>
+
+        <section class="mb-12">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-800 border-b-2 border-blue-500 pb-2 inline-block">I. Đánh Giá Tổng Quan & Chất Lượng Dữ Liệu</h3>
+                <p class="mt-4 text-slate-700">Trước khi tiến hành thay đổi phác đồ điều trị, bác sĩ cần đảm bảo dữ liệu truyền về đủ tiêu chuẩn phân tích lâm sàng và nắm bắt nhanh bức tranh tổng thể về đường huyết của bệnh nhân thông qua 4 chỉ số cốt lõi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card flex flex-col justify-center items-center text-center">
+                    <h4 class="text-lg font-semibold text-slate-600 mb-2">Thời Gian Đeo Cảm Biến</h4>
+                    <div class="text-4xl font-bold text-blue-600 mb-2">&ge; 14 Ngày</div>
+                    <p class="text-sm text-slate-500">Mốc thời gian tối thiểu để dữ liệu có độ tương quan chính xác với xét nghiệm HbA1c 3 tháng.</p>
+                </div>
+                <div class="card flex flex-col justify-center items-center text-center">
+                    <h4 class="text-lg font-semibold text-slate-600 mb-2">Dữ Liệu Thu Thập Được</h4>
+                    <div class="chart-container !h-48 !max-h-48 w-full relative">
+                        <canvas id="dataQualityChart"></canvas>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <span class="text-2xl font-bold text-slate-800 mt-4">&ge; 70%</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-2">Dưới 70% có thể bỏ sót các cơn hạ đường huyết ẩn.</p>
+                </div>
+                <div class="card flex flex-col justify-center items-center text-center">
+                    <h4 class="text-lg font-semibold text-slate-600 mb-2">Chỉ Số GMI Dự Báo</h4>
+                    <div class="text-4xl font-bold text-emerald-500 mb-2">&lt; 7.0%</div>
+                    <p class="text-sm text-slate-500">Chỉ số quản lý Glucose ước lượng kết quả xét nghiệm HbA1c từ dữ liệu CGM.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card bg-blue-50 border border-blue-100">
+                    <h4 class="text-xl font-bold text-blue-800 mb-3">Đường Huyết Trung Bình & Độ Phân Tán</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-2 text-xl">&#9632;</span>
+                            <div>
+                                <strong class="text-slate-800">Đường Huyết Trung Bình:</strong> Mục tiêu thường <strong>&lt; 154 mg/dL (8.6 mmol/L)</strong>. Chỉ số này cung cấp cái nhìn nhanh về tình trạng kiểm soát tổng thể.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-2 text-xl">&#9632;</span>
+                            <div>
+                                <strong class="text-slate-800">Độ Lệch Chuẩn (SD):</strong> Phản ánh độ phân tán quanh giá trị trung bình. Tối ưu khi <strong>&le; 50 mg/dL</strong> (khoảng 1/3 giá trị trung bình).
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card flex flex-col items-center">
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">Hệ Số Biến Thiên (%CV)</h4>
+                    <p class="text-sm text-slate-600 mb-4 text-center">Tiêu chuẩn vàng đánh giá độ ổn định. %CV cao cảnh báo nguy cơ hạ đường huyết nghiêm trọng.</p>
+                    <div class="chart-container !h-48 !max-h-48 w-full relative">
+                        <canvas id="cvGaugeChart"></canvas>
+                        <div class="absolute inset-0 flex items-end justify-center pointer-events-none pb-4">
+                            <span class="text-3xl font-extrabold text-slate-800">&le; 36%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-800 border-b-2 border-emerald-500 pb-2 inline-block">II. Tham Chiếu Vùng Đích (Time In Ranges)</h3>
+                <p class="mt-4 text-slate-700">Việc đánh giá báo cáo CGM đòi hỏi chuyên gia phải xác định đúng phân nhóm bệnh nhân. Đồ thị dưới đây so sánh các mốc mục tiêu lâm sàng bắt buộc cho ba nhóm đối tượng chính.</p>
+            </div>
+
+            <div class="card md:col-span-2">
+                <div class="chart-container h-[500px] md:h-[600px] max-w-full">
+                    <canvas id="tirComparisonChart"></canvas>
+                </div>
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600">
+                    <div class="bg-slate-50 p-3 rounded">
+                        <strong class="text-slate-800 block mb-1">1. ĐTĐ T1 & T2 Chung:</strong>
+                        Mục tiêu tiêu chuẩn. Mỗi 10% tăng TIR giúp giảm 0.5% HbA1c. Vùng đích: 70-180 mg/dL.
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded">
+                        <strong class="text-slate-800 block mb-1">2. Lớn Tuổi / Nguy Cơ Cao:</strong>
+                        Ưu tiên an toàn. Hạ mức TIR xuống &gt;50%, nới lỏng mức TAR, nhưng siết cực kỳ chặt TBR (&lt;1%).
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded">
+                        <strong class="text-slate-800 block mb-1">3. Phụ Nữ Mang Thai (T1D):</strong>
+                        Kiểm soát nghiêm ngặt để bảo vệ thai nhi. Vùng đích thu hẹp còn 63-140 mg/dL.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-800 border-b-2 border-violet-500 pb-2 inline-block">III. Quy Trình Phân Tích 5 Bước (Workflow)</h3>
+                <p class="mt-4 text-slate-700">Tiếp cận đồ thị AGP theo trình tự ưu tiên cấp cứu lâm sàng: Từ xử lý hạ đường huyết, làm phẳng dao động, đến tối ưu hóa vùng đích và tăng đường huyết.</p>
+            </div>
+
+            <div class="flex flex-col space-y-4">
+                
+                <div class="flow-step card !mb-0">
+                    <div class="flex items-center">
+                        <div class="bg-red-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mr-4 shrink-0">1</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Sàng lọc Hạ Đường Huyết (TBR) - Ưu tiên #1</h4>
+                            <p class="text-slate-600 mt-1">Kiểm tra dải màu đỏ. Nếu TBR vượt mục tiêu (&gt;4% chung hoặc &gt;1% người già), <strong class="text-red-600">BẮT BUỘC</strong> phải giảm liều Insulin/Thuốc trước khi xử lý các vấn đề khác.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-2xl text-blue-400 py-1">&#11015;</div>
+
+                <div class="flow-step card !mb-0">
+                    <div class="flex items-center">
+                        <div class="bg-orange-400 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mr-4 shrink-0">2</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Đánh giá Độ biến thiên (%CV)</h4>
+                            <p class="text-slate-600 mt-1">Nếu %CV &gt; 36%, đám mây phân vị sẽ rất rộng. Phải làm "phẳng" đồ thị (giáo dục Carb, đổi vị trí tiêm) trước khi cố gắng ép HbA1c xuống thấp.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-2xl text-blue-400 py-1">&#11015;</div>
+
+                <div class="flow-step card !mb-0 border-emerald-500" style="border-left-color: #10B981;">
+                    <div class="flex items-center">
+                        <div class="bg-emerald-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mr-4 shrink-0">3</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Đánh giá Vùng Đích (TIR) & GMI</h4>
+                            <p class="text-slate-600 mt-1">So sánh GMI dự báo với HbA1c thực tế. Đánh giá xem thanh màu xanh đã đạt ngưỡng &gt;70% hay chưa để xác định mức độ thành công của phác đồ.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-2xl text-blue-400 py-1">&#11015;</div>
+
+                <div class="flow-step card !mb-0 border-amber-500" style="border-left-color: #F59E0B;">
+                    <div class="flex items-center">
+                        <div class="bg-amber-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mr-4 shrink-0">4</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Phân tích Tăng Đường Huyết (TAR)</h4>
+                            <p class="text-slate-600 mt-1">Xác định pattern (mẫu hình): Tăng qua đêm (Hiện tượng bình minh/Somogyi) hay đỉnh sau ăn (Thiếu liều Bolus/Sai tỷ lệ I:C) để chỉnh liều Basal/Bolus tương ứng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-2xl text-blue-400 py-1">&#11015;</div>
+
+                <div class="flow-step card !mb-0 border-slate-700" style="border-left-color: #334155;">
+                    <div class="flex items-center">
+                        <div class="bg-slate-700 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl mr-4 shrink-0">5</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-slate-800">Thảo luận & Ra quyết định (Shared Decision Making)</h4>
+                            <p class="text-slate-600 mt-1">Chỉ chọn tối đa 1-2 vấn đề nổi cộm nhất để can thiệp. Tránh thay đổi phác đồ ở quá nhiều thời điểm cùng lúc gây khó theo dõi.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-800 border-b-2 border-slate-500 pb-2 inline-block">IV. Bảng Tóm Tắt Điều Chỉnh Lâm Sàng</h3>
+                <p class="mt-4 text-slate-700">Hướng dẫn nhận diện nguyên nhân phổ biến và gợi ý hướng điều chỉnh phác đồ nhanh tại phòng khám.</p>
+            </div>
+
+            <div class="overflow-x-auto rounded-lg shadow-md">
+                <table class="w-full text-left border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-sm uppercase font-medium tracking-wider">
+                            <th class="p-4 border-b">Vấn đề trên CGM</th>
+                            <th class="p-4 border-b">Nguyên Nhân Phổ Biến</th>
+                            <th class="p-4 border-b">Hướng Điều Chỉnh (Gợi ý)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr class="hover:bg-slate-50 border-b">
+                            <td class="p-4 font-bold text-red-600 flex items-center"><span class="mr-2 text-xl">&#9660;</span> TBR > 4% (Ban đêm)</td>
+                            <td class="p-4">Liều Basal quá cao, tập thể dục muộn, uống rượu.</td>
+                            <td class="p-4">Giảm 10-20% liều Basal chiều/tối. Thêm bữa ăn nhẹ trước ngủ.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 border-b bg-red-50">
+                            <td class="p-4 font-bold text-red-600 flex items-center"><span class="mr-2 text-xl">&#9660;</span> TBR > 4% (Sau ăn)</td>
+                            <td class="p-4">Liều Bolus quá cao, bỏ bữa sau tiêm, hệ số I:C sai.</td>
+                            <td class="p-4">Giảm liều Bolus bữa ăn tương ứng, kiểm tra hệ số nhạy insulin (ISF).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 border-b">
+                            <td class="p-4 font-bold text-orange-500 flex items-center"><span class="mr-2 text-xl">&#8661;</span> %CV > 36%</td>
+                            <td class="p-4">Ăn uống thất thường, loạn dưỡng mỡ điểm tiêm.</td>
+                            <td class="p-4">Giáo dục đếm Carbs, đổi vị trí tiêm, xem xét Insulin Analog/Bơm (CSII).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 border-b bg-amber-50">
+                            <td class="p-4 font-bold text-amber-600 flex items-center"><span class="mr-2 text-xl">&#9650;</span> TAR (Qua đêm / Sáng sớm)</td>
+                            <td class="p-4">Thiếu Basal, Hiện tượng bình minh.</td>
+                            <td class="p-4">Tăng 10-20% liều Basal, xem xét Insulin nền thế hệ mới (U300, Degludec).</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-4 font-bold text-amber-600 flex items-center"><span class="mr-2 text-xl">&#9650;</span> TAR (Đỉnh sau ăn cao)</td>
+                            <td class="p-4">Tiêm Bolus sát/sau ăn, bữa ăn High-GI.</td>
+                            <td class="p-4">Tiêm Bolus trước ăn 15-20 phút, điều chỉnh tỷ lệ I:C, thêm thuốc GLP-1/SGLT2i.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm">
+        <p>&copy; 2026 Tài liệu Hỗ trợ Chuyên gia Nội tiết | Hệ thống Phân tích Báo cáo CGM Tự động.</p>
+    </footer>
+
+    <script>
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            let words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            for (let word of words) {
+                if ((currentLine + word).length > 16) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            }
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const tooltipConfig = {
+            tooltip: {
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) {
+                            return label.join(' ');
+                        } else {
+                            return label;
+                        }
+                    }
+                }
+            }
+        };
+
+        const ctxQuality = document.getElementById('dataQualityChart').getContext('2d');
+        new Chart(ctxQuality, {
+            type: 'doughnut',
+            data: {
+                labels: ['Dữ liệu Thu Thập', 'Thời gian Thiếu'],
+                datasets: [{
+                    data: [75, 25],
+                    backgroundColor: ['#3B82F6', '#E2E8F0'],
+                    borderWidth: 0,
+                    cutout: '75%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig.tooltip
+                }
+            }
+        });
+
+        const ctxGauge = document.getElementById('cvGaugeChart').getContext('2d');
+        new Chart(ctxGauge, {
+            type: 'doughnut',
+            data: {
+                labels: ['Vùng An Toàn (<=36%)', 'Vùng Nguy Cơ Dao Động'],
+                datasets: [{
+                    data: [36, 64],
+                    backgroundColor: ['#10B981', '#EF4444'],
+                    borderWidth: 0,
+                    cutout: '80%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                rotation: -90,
+                circumference: 180,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig.tooltip
+                }
+            }
+        });
+
+        const rawLabels = ['Người Lớn (T1D & T2D)', 'Người Lớn Tuổi / Nguy Cơ Cao', 'Phụ Nữ Mang Thai (T1D)'];
+        const processedLabels = rawLabels.map(wrapLabel);
+
+        const ctxTIR = document.getElementById('tirComparisonChart').getContext('2d');
+        new Chart(ctxTIR, {
+            type: 'bar',
+            data: {
+                labels: processedLabels,
+                datasets: [
+                    {
+                        label: wrapLabel('TBR Mức 2 (Rất Thấp)'),
+                        data: [1, 0.5, 1],
+                        backgroundColor: '#8B0000',
+                        stack: 'Stack 0'
+                    },
+                    {
+                        label: wrapLabel('TBR Mức 1 (Thấp)'),
+                        data: [3, 0.5, 3],
+                        backgroundColor: '#EF4444',
+                        stack: 'Stack 0'
+                    },
+                    {
+                        label: wrapLabel('TIR (Vùng Đích)'),
+                        data: [71, 50, 71],
+                        backgroundColor: '#10B981',
+                        stack: 'Stack 0'
+                    },
+                    {
+                        label: wrapLabel('TAR Mức 1 (Cao)'),
+                        data: [20, 39, 25],
+                        backgroundColor: '#F59E0B',
+                        stack: 'Stack 0'
+                    },
+                    {
+                        label: wrapLabel('TAR Mức 2 (Rất Cao)'),
+                        data: [5, 10, 0],
+                        backgroundColor: '#EA580C',
+                        stack: 'Stack 0'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        stacked: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Phần Trăm Thời Gian (%)',
+                            font: { weight: 'bold' }
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        ticks: {
+                            font: { weight: 'bold', size: 13 }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { boxWidth: 15 }
+                    },
+                    tooltip: tooltipConfig.tooltip
+                }
+            }
+        });
+    </script>
+</body>
+</html>
